@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, intial-scale=1.0" />
+    <title>Document</title>
+
+    <!-- Google icons -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    />
+
+    <!-- Google fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <h1>hello</h1>
+
+  <body>
+    <div class="wrapper">
+      <div class="header">
+        <div class="header-account">
+          <div class="online">
+            <app-avatar 
+                  [width]="'48px'" 
+                  [isOnline]="true" 
+                  [username]="currentUser.username" 
+                  [avatarUrl]="currentUser.avatarUrl"
+                  [isAllowUpload]="false">
+                </app-avatar>
+          </div>
+
+          <div class="header-username">
+            {{ currentUser.username }}
+            <!-- new messages -->
+            <span
+              (click)="isShowDialogChat = true"
+              class="material-symbols-rounded"
+              >add_circle</span
+            >
+          </div>
+          <div class="header-title">
+            {{ selectedMessageRoom | messageRoomName }}
+            <span class="header-title-small">{{
+              userService.getRoomStatus(selectedMessageRoom)
+            }}</span>
+          </div>
+
+          <div (click)="logout()" class="header-setting">
+            <span class="material-symbols-rounded">logout</span>
+            <span class="header-logout">Logout</span>
+          </div>
+        </div>
+
+        <div class="container">
+          <!-- Left side -->
+          <div class="conversation-area">
+            <!-- Active users -->
+            <app-active-users-list [currentUser]="currentUser">
+            </app-active-users-list>
+
+            <!-- conversations -->
+
+            <app-conversations-list
+              [currentUser]="currentUser"
+              [messageRooms]="messageRooms"
+              [selectedMessageRoomId]="selectedMessageRoom.id"
+              (selectRoom)="selectMessageRoom($event)"
+            >
+            </app-conversations-list>
+          </div>
+
+          <!-- chat area -->
+
+          <div class="chat-area">
+            <ng-container **ngIf="selectedMessageRoom.id">
+              <app-message-contents-list
+                [selectedMessageRoom]="selectedMessageRoom"
+                [currentUser]="currentUser"
+                style="flex-grow: 1"
+              >
+              </app-message-contents-list>
+
+              <!-- Scroll to Unseen messages -->
+              <div
+                (click)="scrollToUnseenBreakpoint()"
+                style="text-align: center"
+              >
+                <span class="material-symbols-rounded">arrow_upward</span>
+              </div>
+              <!-- Chat footer -->
+
+              <form class="chat-footer">
+                <div class="other-list">
+                  <div class="emoji">
+                    <span class="material-symbols-rounded">mood</span>
+                  </div>
+                </div>
+
+                <input
+                  [(ngModel)]="messageToSend.content"
+                  (keydown.enter)="sendMessage()"
+                  type="text"
+                  name="content"
+                  id="message-input"
+                  class="form-control me-2"
+                  placeholder="Type something here..."
+                  style="background-color: transparent"
+                  autofocus
+                />
+
+                <span
+                  (click)="sendMessage()"
+                  [class.disabled]="!messageToSend.content?.trim()"
+                  class="send-button material-symbols-rounded"
+                  >send</span
+                >
+              </form>
+            </ng-container>
+          </div>
+
+          <!-- Right Side -->
+
+          <div class="detail-area">
+
+            <ng-container **ngIf="selectedMessageRoom.id">
+
+              <div class="detail-header">
+                <ng-container *ngIf="!selectedMessageRoom.isGroup">
+                  <ng-container *ngFor="let member of selectedMessageRoom.members">
+                  <app-avatar **ngIf="member.username !== currentUser.username"
+                  [avatarUrl]=" selectedMessageRoom.avatarUrl"
+                  [username]="member.username"
+                  [width]="'56px'"
+                  >
+                  </app-avatar>
+                </ng-container>
+                </ng-container>
+
+
+                <div **ngIf="selectedMessageRoom.isGroup">
+                  <app-avatar 
+                  [width]="'56px'"
+                  [isGroup]="true"
+                  >
+                  </app-avatar>
+                </div>
+
+                <div class="detail-title">
+                  <div class="detail-group-name">
+                    {{selectedMessageRoom | messageRoomName}}
+
+                  </div>
+
+                  <span *ngIf="selectedMessageRoom.isGroup" class="detail-subtitle">Created by {{selectedMessageRoom.createdById}},{{selectedMessageRoom.createdDate | date: 'HH:mm:ss dd/MM/yyyy'}}</span>
+                </div>
+
+                <div class="theme">
+                  <div class="theme-mode">
+                    <p>Dark mode</p>
+
+                    <div class="form-check form-switch">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="themeSwitch"
+                        [(ngModel)]="themeMode"
+                        (change)="switchMode(themeMode ? 'dark' : 'light')"
+                      >
+                    
+                      <label class="form-check-label" for="themeSwitch">
+                        {{ themeMode ? 'Dark Mode' : 'Light Mode' }}
+                      </label>
+                    </div>
+                  </div>
+                  <div class="theme-color">
+
+                    <p>Color</p>
+                    <div class="dropdown">
+                      <button 
+                        class="btn dropdown-toggle" 
+                        data-bs-toggle="dropdown"
+                        type="button"
+                      >
+                        <span 
+                          class="theme-box"
+                          [style.backgroundColor]="themeColor.color"
+                        ></span>
+                        {{ themeColor.name }}
+                      </button>
+                    
+                      <ul class="dropdown-menu">
+                        <li *ngFor="let theme of themeColors">
+                          <a 
+                            class="dropdown-item d-flex align-items-center"
+                            (click)="themeColor = theme; switchColor(theme.name)"
+                          >
+                            <span 
+                              class="theme-box me-2"
+                              [style.backgroundColor]="theme.color"
+                            ></span>
+                            {{ theme.name }}
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div class="detail-members">
+
+                  <div class="detail-members-header" **ngIf="selectedMessageRoom.isGroup">
+                    <div class="detail-member-title">Members</div>
+                    <span **ngIf="selectedMessageRoom.isAdmin" (click)="isShowDialogAddMember = true" class="detail-member-add">Add members</span>
+                    
+                  </div>
+
+                  <div class="detail-member-list" *ngIf="selectedMessageRoom.isGroup">
+                    <div class="detail-member" *ngFor="let member of selectedMessageRoom.members">
+                      <app-avatar [username]="member.username"
+                      [avatarUrl]="member.avatarUrl"
+                      [width]="'44px'"
+                      >
+                      </app-avatar>
+
+                      <div class="detail-memebr-detail">
+                        <div class="detail-member-username">{{member.username}}</div>
+                        <span class="detail-member-subtitle">{{member.isAdmin ? 'Admin':''}}</span>
+                      </div>
+                      <span *ngIf="selectedMessageRoom.isAdmin && member.username" (click)="selectedMember=member; isShowEditMember=true" class="material-symbols-rounded">more_vert</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="leave-group">
+                  <p (click)="leaveGroup()">
+                    <span class="material-symbols-rounded">logout</span>
+                  Leave group
+                  </p>
+                </div>
+
+              
+              </div>
+
+            </ng-container>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

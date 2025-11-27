@@ -1,0 +1,10 @@
+<div [class.online]="isOnline !== undefined ? isOnline:userService.getUserStatus(username)" (click)="onUploadAvatar()" style="cursor: pointer;">
+    <img
+    [style.width]="width"
+    [style.height]="height"
+    style="object-fit: cover;border-radius: 50%;"
+    [src]="avatarUrl"
+    (error)="avatarUrl = 'assets/images/avatar.png'"
+  >
+  
+</div>

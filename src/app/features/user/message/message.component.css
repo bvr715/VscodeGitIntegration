@@ -1,0 +1,53 @@
+:root {
+    --primary-color: #3B82F6;
+    --primary-color-text: #ffffff;
+    --surface-border: #e2e8f0;
+    --surface-0: #ffffff;
+    --surface-100: #f1f5f9;
+  }
+
+  .form-control{
+
+    font-family: var(--font-family);
+    font-feature-settings: var(--font-feature-settings,normal);
+    font-size: 1rem;
+    color: var(--surface-900);
+    background: transparent;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cdb5e1;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, outline-color 0.2s;
+    appearance: none;
+    border-radius: 6px;
+    width: 100%;
+    margin-right: 5px;
+  }
+
+  html{
+    font-size: 14px;
+    scroll-behavior: smooth;
+    font-family: "Inter",sans-serif;
+  }
+
+  body{
+    margin: 0;
+  }
+
+  :root {
+    --msg-message: #969eaa;
+    --msg-date: #c0c7d2;
+    --input-bg: #f4f4f7;
+  }
+
+  .material-symbols-rounded {
+    cursor: pointer;
+  }
+
+  .wrapper{
+
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  }

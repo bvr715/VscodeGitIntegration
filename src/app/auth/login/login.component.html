@@ -1,0 +1,14 @@
+<div class="wrapper">
+    <form>
+        <h1>Login</h1>
+        <div class="container-fluid">
+            <input [(ngModel)]="user.username" type="text" class="form-control" placeholder="Enter name" name="username" (keyup.enter)="login()">
+        </div>
+        <div class="container-fluid">
+            <input [(ngModel)]="user.password"  type="password" class="form-control" placeholder="Enter password" name="password" (keyup.enter)="login()">
+        </div>
+        <div class="container-fluid mt-2">
+            <button (click)="login()" class="btn btn-primary" [disabled]="!user.username || !user.password">Login</button>
+          </div>
+    </form>
+</div>
